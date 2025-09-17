@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Aventura Cultural 🌍</title>
+  <style>
+    :root{
+      --bg1: #f0f9ff;
+      --card:#ffffff;
+      --accent:#4f46e5;
+      --accent-2:#10b981;
+      --muted:#6b7280;
+      --success:#16a34a;
+      --danger:#ef4444;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: linear-gradient(180deg,var(--bg1),#ffffff);
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:28px;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    .wrap{
+      width:100%;
+      max-width:960px;
+      background: var(--card);
+      border-radius:16px;
+      box-shadow: 0 8px 30px rgba(20,20,50,0.06);
+      padding:20px;
+      box-sizing:border-box;
+    }
+    header h1{margin:0;font-size:22px}
+    header p{margin:6px 0 16px;color:var(--muted)}
+    .menu {display:flex;gap:10px;flex-wrap:wrap}
+    .btn{
+      padding:10px 14px;border-radius:10px;border:0;cursor:pointer;
+      font-weight:600;
+      box-shadow:0 2px 6px rgba(15,23,42,0.06);
+    }
+    .btn-primary{background:var(--accent);color:white;}
+    .btn-green{background:var(--accent-2);color:white;}
+    .btn-yellow{background:#f59e0b;color:white;}
+    .btn-ghost{background:#f3f4f6;color:#111}
+    .btn-tab{background:#f3f4f6;color:#111;padding:8px 13px;border-radius:9px;border:0;cursor:pointer;margin-right:8px;}
+    .btn-tab.selected{background:var(--accent);color:white;}
+    .panel{
+      margin-top:18px;border-radius:12px;padding:14px;background:#fafafa;border:1px solid #f1f5f9
+    }
+    .question{font-size:18px;margin-bottom:12px}
+    .opts{display:grid;gap:8px}
+    .opt{
+      padding:12px;border-radius:10px;border:1px solid #e6e9ef;background:white;text-align:left;cursor:pointer;
+    }
+    .opt.selected{border-color:var(--accent);box-shadow:0 6px 18px rgba(79,70,229,0.08)}
+    .meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--muted)}
+    .small{font-size:13px;color:var(--muted)}
+    .footer{margin-top:16px;font-size:13px;color:var(--muted);text-align:center}
+    .score-list{display:flex;flex-direction:column;gap:8px}
+    .score-item{display:flex;justify-content:space-between;padding:10px;border-radius:10px;border:1px solid #eef2ff;background:#fff}
+    input[name], input[type="email"]{padding:10px;border-radius:8px;border:1px solid #e5e7eb;width:100%;}
+    .row{display:flex;gap:8px}
+    .country-select{margin-bottom:10px;}
+    @media(max-width:640px){
+      .row{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <header>
+      <h1>Aventura Cultural 🌍</h1>
+      <p>Prueba tus conocimientos sobre República Dominicana, Estados Unidos, China, Japón e Italia.</p>
+    </header>
+
+    <!-- Login -->
+    <div id="loginView">
+      <div class="panel">
+        <h2>Iniciar sesión</h2>
+        <div class="row" style="margin-top:8px">
+          <input id="loginName" name="loginName" placeholder="Nombre" autocomplete="username" />
+          <input id="loginEmail" name="loginEmail" type="email" placeholder="Correo electrónico" autocomplete="email" />
+          <button class="btn btn-primary" id="loginBtn">Entrar</button>
+        </div>
+        <div id="loginError" class="small" style="color:var(--danger);margin-top:8px"></div>
+      </div>
+    </div>
+
+    <!-- Menú principal -->
+    <div id="menuView" style="display:none">
+      <div class="menu">
+        <button class="btn btn-primary" id="startAdventureBtn">Empezar Aventura</button>
+        <button class="btn btn-green" id="globalScoreBtn">Puntuaciones</button>
+        <button class="btn btn-yellow" id="practiceBtn">Práctica</button>
+        <button class="btn btn-ghost" id="logoutBtn">Cerrar sesión</button>
+      </div>
+      <div class="panel">
+        <strong>Instrucciones rápidas</strong>
+        <ul class="small">
+          <li>Antes de jugar, inicia sesión con tu nombre y correo.</li>
+          <li>Elige un país y responde 10 preguntas aleatorias de él.</li>
+          <li>La puntuación se guarda junto a tu nombre y correo en tu navegador.</li>
+          <li>¡En Práctica puedes jugar libremente sin guardar puntuación!</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Selección de país -->
+    <div id="countrySelectView" style="display:none">
+      <div class="panel">
+        <h2>Elige un país 🌍</h2>
+        <div class="menu" style="margin-top:12px; flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="startAdventureByCountry('República Dominicana')">República Dominicana</button>
+          <button class="btn btn-green" onclick="startAdventureByCountry('Estados Unidos')">Estados Unidos</button>
+          <button class="btn btn-yellow" onclick="startAdventureByCountry('China')">China</button>
+          <button class="btn btn-primary" style="background:#dc2626" onclick="startAdventureByCountry('Japón')">Japón</button>
+          <button class="btn btn-primary" style="background:#9333ea" onclick="startAdventureByCountry('Italia')">Italia</button>
+        </div>
+        <div style="margin-top:16px">
+          <button class="btn btn-ghost" onclick="setView('menu')">Volver al menú</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aventura -->
+    <div id="adventureView" style="display:none">
+      <div class="meta">
+        <div>
+          <strong id="qCounter">Pregunta 1/10</strong>
+          <div class="small" id="qCountry">País: —</div>
+        </div>
+        <div class="small">Puntuación: <span id="currentScore">0</span></div>
+      </div>
+      <div class="panel">
+        <div class="question" id="questionText">Pregunta aquí</div>
+        <div class="opts" id="optionsList"></div>
+        <div id="feedback" class="small" style="margin-top:10px"></div>
+      </div>
+      <div style="margin-top:12px" class="row">
+        <button class="btn btn-ghost" id="backToMenuFromAdventure">Volver al menú</button>
+      </div>
+    </div>
+
+    <!-- Práctica -->
+    <div id="practiceView" style="display:none">
+      <div class="meta">
+        <div>
+          <strong>Práctica</strong>
+          <div class="small" id="practiceCountry">País: —</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="question" id="practiceQuestion">Pregunta práctica</div>
+        <div class="opts" id="practiceOptions"></div>
+        <div id="practiceFeedback" class="small" style="margin-top:10px"></div>
+      </div>
+      <div style="margin-top:12px" class="row">
+        <button class="btn btn-ghost" id="backToMenuFromPractice">Volver al menú</button>
+        <button class="btn btn-primary" id="newPracticeBtn">Otra pregunta</button>
+      </div>
+    </div>
+
+    <!-- Resultado Aventura -->
+    <div id="resultView" style="display:none">
+      <div class="panel">
+        <h2 id="finalTitle">¡Aventura finalizada!</h2>
+        <p id="finalScoreText">Obtuviste X preguntas correctas.</p>
+        <p class="small">Jugador: <span id="finalUser"></span></p>
+        <div style="margin-top:12px" class="row">
+          <button class="btn btn-ghost" id="backToMenuFromResult">Volver al menú</button>
+          <button class="btn btn-primary" id="playAgainBtn">Volver a jugar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Puntuaciones Globales -->
+    <div id="globalView" style="display:none">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2>Puntuaciones</h2>
+          <div>
+            <button class="btn btn-ghost" id="backToMenuFromGlobal">Volver al menú</button>
+            <button class="btn" id="clearScoresBtn" style="background:var(--danger);color:white">Borrar todo</button>
+          </div>
+        </div>
+        <div style="margin:12px 0 8px 0;">
+          <button class="btn-tab selected" id="tabAllScores">Todas</button>
+          <button class="btn-tab" id="tabCountryScores">Por país</button>
+          <button class="btn-tab" id="tabMyScores">Mis calificaciones</button>
+        </div>
+        <div id="countryFilterPanel" style="display:none;">
+          <select id="countryFilter" class="country-select">
+            <option value="">Selecciona un país</option>
+            <option value="República Dominicana">República Dominicana</option>
+            <option value="Estados Unidos">Estados Unidos</option>
+            <option value="China">China</option>
+            <option value="Japón">Japón</option>
+            <option value="Italia">Italia</option>
+          </select>
+        </div>
+        <div id="globalList" style="margin-top:12px" class="score-list"></div>
+        <div id="noScores" class="small" style="margin-top:8px;display:none">No hay puntuaciones guardadas aún.</div>
+      </div>
+    </div>
+
+    <div class="footer">Hecho con ❤ — Dime si quieres más países o más preguntas.</div>
+  </div>
+
+  <script>
+    // ===== Banco de preguntas (igual que antes, por brevedad no lo repito aquí, usa tu banco actual) =====
+    // ... (PEGA AQUÍ EL ARRAY QUESTION_BANK COMPLETO QUE YA TIENES) ...
+
+    // ... (El resto de tu lógica igual que antes) ...
+
+    // ===== Variables de estado =====
+    let view = 'login'; // login por defecto
+    let adventureQuestions = [];
+    let currentIndex = 0;
+    let currentScore = 0;
+    let selectedOption = null;
+    let currentCountry = "";
+    let user = null; // {name, email}
+    const LOCAL_KEY = 'aventura_cultural_scores_v1';
+    const USER_KEY = 'aventura_cultural_user_v1';
+
+    const el = id => document.getElementById(id);
+
+    // ===== Vistas =====
+    function setView(v){
+      view = v;
+      ['loginView','menuView','adventureView','practiceView','resultView','globalView','countrySelectView']
+        .forEach(id => el(id).style.display = 'none');
+      if(v==='login') el('loginView').style.display = '';
+      if(v==='menu') el('menuView').style.display = '';
+      if(v==='adventure') el('adventureView').style.display = '';
+      if(v==='practice') el('practiceView').style.display = '';
+      if(v==='result') el('resultView').style.display = '';
+      if(v==='global') { 
+        el('globalView').style.display = ''; 
+        setScoreTab('all');
+      }
+      if(v==='countrySelectView') el('countrySelectView').style.display = '';
+    }
+
+    // ===== Login =====
+    function checkLogin(nextView){
+      user = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
+      if(!user){
+        setView('login');
+        window.nextViewAfterLogin = nextView;
+        return false;
+      }
+      return true;
+    }
+    function logout(){
+      localStorage.removeItem(USER_KEY);
+      user = null;
+      setView('login');
+    }
+    document.getElementById('loginBtn').addEventListener('click', function(){
+      const name = el('loginName').value.trim();
+      const email = el('loginEmail').value.trim();
+      const error = el('loginError');
+      if(!name || !email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)){
+        error.textContent = 'Por favor ingresa un nombre y correo válido.';
+        return;
+      }
+      localStorage.setItem(USER_KEY, JSON.stringify({name, email}));
+      user = {name, email};
+      error.textContent = '';
+      el('loginName').value = "";
+      el('loginEmail').value = "";
+      setView(window.nextViewAfterLogin || 'menu');
+    });
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+
+    // ===== Aventura por país =====
+    function startAdventureByCountry(country){
+      currentCountry = country;
+      // Selecciona 10 preguntas aleatorias de ese país
+      const pool = QUESTION_BANK.filter(q => q.country === country);
+      adventureQuestions = shuffle(pool).slice(0,10);
+      currentIndex = 0;
+      currentScore = 0;
+      selectedOption = null;
+      el('currentScore').textContent = currentScore;
+      renderCurrentQuestion();
+      setView('adventure');
+    }
+
+    function renderCurrentQuestion(){
+      const q = adventureQuestions[currentIndex];
+      el('qCounter').textContent = `Pregunta ${currentIndex+1}/${adventureQuestions.length}`;
+      el('qCountry').textContent = `País: ${q.country}`;
+      el('questionText').textContent = q.question;
+      const opts = el('optionsList');
+      opts.innerHTML = '';
+      el('feedback').textContent = '';
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt';
+        btn.textContent = opt;
+        btn.onclick = () => chooseAnswer(i, q);
+        opts.appendChild(btn);
+      });
+    }
+
+    function chooseAnswer(i, q){
+      if(selectedOption !== null) return;
+      selectedOption = i;
+      const opts = document.querySelectorAll('#optionsList .opt');
+      opts.forEach((b, idx) => { if(idx===i) b.classList.add('selected'); });
+      const correct = i === q.answer;
+      if(correct) currentScore++;
+      el('currentScore').textContent = currentScore;
+      el('feedback').textContent = correct ? '¡Correcto!' : `Incorrecto. La respuesta correcta es: ${q.options[q.answer]}`;
+      setTimeout(() => {
+        selectedOption = null;
+        const next = currentIndex + 1;
+        if(next >= adventureQuestions.length){
+          showResult();
+        } else {
+          currentIndex = next;
+          renderCurrentQuestion();
+        }
+      }, 1200);
+    }
+
+    function showResult(){
+      el('finalScoreText').textContent = `Obtuviste ${currentScore} de ${adventureQuestions.length} preguntas.`;
+      el('finalUser').textContent = `${escapeHtml(user.name)} (${escapeHtml(user.email)})`;
+      saveScore();
+      setView('result');
+    }
+
+    // ===== Puntuaciones Globales =====
+    function loadGlobal(){
+      try{ return JSON.parse(localStorage.getItem(LOCAL_KEY)) || []; }catch(e){ return []; }
+    }
+    function saveGlobal(list){
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(list));
+    }
+    function renderGlobalList(filterType = 'all', filterValue = ''){
+      const list = loadGlobal();
+      let filtered = list;
+      if(filterType === 'country' && filterValue){
+        filtered = list.filter(e => e.country === filterValue);
+      } else if(filterType === 'user' && user){
+        filtered = list.filter(e => e.email === user.email);
+      }
+      filtered.sort((a,b) => b.score - a.score || new Date(b.date) - new Date(a.date));
+      const container = el('globalList'); container.innerHTML = '';
+      if(!filtered || filtered.length===0){ el('noScores').style.display='block'; return; }
+      el('noScores').style.display='none';
+      filtered.forEach(e => {
+        const item = document.createElement('div'); item.className='score-item';
+        item.innerHTML = `<div><div style="font-weight:600">${escapeHtml(e.name)}</div>
+          <div class="small">${escapeHtml(e.email)}<br>${escapeHtml(e.country)}<br>${new Date(e.date).toLocaleString()}</div></div>
+          <div style="font-size:18px;font-weight:700">${e.score}</div>`;
+        container.appendChild(item);
+      });
+    }
+    function saveScore(){
+      // Solo guarda cuando termina una aventura real
+      if(!user) return;
+      const entry = {
+        name: user.name,
+        email: user.email,
+        country: currentCountry,
+        score: currentScore,
+        date: new Date().toISOString()
+      };
+      const list = loadGlobal();
+      list.push(entry);
+      // Ordena por score desc, luego fecha desc
+      list.sort((a,b) => b.score - a.score || new Date(b.date) - new Date(a.date));
+      saveGlobal(list.slice(0,100));
+    }
+    function clearScores(){
+      if(!confirm('¿Borrar todas las puntuaciones guardadas?')) return;
+      saveGlobal([]);
+      setScoreTab('all');
+    }
+
+    // ===== Práctica =====
+    function startPractice(){
+      const q = QUESTION_BANK[Math.floor(Math.random()*QUESTION_BANK.length)];
+      el('practiceCountry').textContent = `País: ${q.country}`;
+      el('practiceQuestion').textContent = q.question;
+      const opts = el('practiceOptions'); opts.innerHTML=''; el('practiceFeedback').textContent='';
+      q.options.forEach((opt,i) => {
+        const btn = document.createElement('button'); btn.className='opt'; btn.textContent = opt;
+        btn.onclick = () => {
+          el('practiceFeedback').textContent = (i===q.answer) ? '¡Correcto!' : `Incorrecto. La respuesta correcta es: ${q.options[q.answer]}`;
+        };
+        opts.appendChild(btn);
+      });
+      setView('practice');
+    }
+
+    function escapeHtml(text){
+      return (""+text).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function shuffle(array){
+      // Fisher-Yates shuffle
+      let m = array.length, t, i;
+      const arr = array.slice();
+      while (m) {
+        i = Math.floor(Math.random() * m--);
+        t = arr[m];
+        arr[m] = arr[i];
+        arr[i] = t;
+      }
+      return arr;
+    }
+
+    // ===== Tabs de puntuaciones =====
+    function setScoreTab(tab){
+      // Cambia selección visual
+      ["tabAllScores","tabCountryScores","tabMyScores"].forEach(id=>{
+        el(id).classList.remove("selected");
+      });
+      if(tab==="all"){
+        el('tabAllScores').classList.add("selected");
+        el('countryFilterPanel').style.display = "none";
+        renderGlobalList('all');
+      } else if(tab==="country"){
+        el('tabCountryScores').classList.add("selected");
+        el('countryFilterPanel').style.display = "";
+        renderGlobalList('country', el('countryFilter').value);
+      } else if(tab==="user"){
+        el('tabMyScores').classList.add("selected");
+        el('countryFilterPanel').style.display = "none";
+        renderGlobalList('user');
+      }
+    }
+    document.getElementById('tabAllScores').addEventListener('click', () => setScoreTab('all'));
+    document.getElementById('tabCountryScores').addEventListener('click', () => setScoreTab('country'));
+    document.getElementById('tabMyScores').addEventListener('click', () => setScoreTab('user'));
+    document.getElementById('countryFilter').addEventListener('change', function(){
+      renderGlobalList('country', this.value);
+    });
+
+    // ===== Eventos =====
+    document.getElementById('startAdventureBtn').addEventListener('click', function(){
+      if(checkLogin('countrySelectView')) setView('countrySelectView');
+    });
+    document.getElementById('globalScoreBtn').addEventListener('click', () => setView('global'));
+    document.getElementById('practiceBtn').addEventListener('click', startPractice);
+
+    document.getElementById('backToMenuFromAdventure').addEventListener('click', () => setView('menu'));
+    document.getElementById('backToMenuFromPractice').addEventListener('click', () => setView('menu'));
+    document.getElementById('backToMenuFromResult').addEventListener('click', () => setView('menu'));
+    document.getElementById('backToMenuFromGlobal').addEventListener('click', () => setView('menu'));
+
+    document.getElementById('playAgainBtn').addEventListener('click', () => setView('countrySelectView'));
+    document.getElementById('newPracticeBtn').addEventListener('click', startPractice);
+    document.getElementById('clearScoresBtn').addEventListener('click', clearScores);
+
+    // ===== Inicial =====
+    window.onload = function(){
+      user = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
+      setView(user ? 'menu' : 'login');
+    };
+  </script>
+</body>
+</html>
